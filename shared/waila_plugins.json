@@ -1,0 +1,6 @@
+{
+  "orecrumbling:plugin": {
+    "initializer": "dev.orecrumbling.compat.WthitCompat",
+    "side": "client"
+  }
+}

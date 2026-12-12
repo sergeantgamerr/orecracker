@@ -1,0 +1,102 @@
+plugins {
+    id 'com.gradleup.shadow'
+}
+
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    // Claim mods answer "may this player break here?" through it. Bundled; empty loop when no claim mod is installed.
+    modImplementation include("eu.pb4:common-protection-api:${rootProject.common_protection_version}")
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    input.set shadowJar.archiveFile
+}
+
+// Headless game tests: ./gradlew :fabric:runGametest. A separate source set, so none of it is in the released jar.
+sourceSets {
+    gametest {
+        java.srcDir rootProject.file('common/src/gametest/java')
+        resources.srcDir rootProject.file('common/src/gametest/resources')
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+    // Scene recorder for store screenshots and video: ./gradlew :fabric:runShowcase. Also never in the released jar.
+    showcase {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+loom {
+    mods {
+        orecrumbling { sourceSet sourceSets.main }
+        orecrumbling_gametest { sourceSet sourceSets.gametest }
+        orecrumbling_showcase { sourceSet sourceSets.showcase }
+    }
+    runs {
+        gametest {
+            server()
+            name 'Game Tests'
+            source sourceSets.gametest
+            runDir 'build/gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.file('build/gametest/report.xml')}"
+        }
+        showcase {
+            client()
+            name 'Showcase'
+            source sourceSets.showcase
+            runDir 'build/showcase'
+            programArgs '--width', '1280', '--height', '720'
+        }
+    }
+}
+
+// Fresh settings for each showcase run: no first-launch screens, no pausing when the window loses focus.
+tasks.matching { it.name == 'runShowcase' }.configureEach {
+    doFirst {
+        def dir = project.file('build/showcase')
+        dir.mkdirs()
+        new File(dir, 'options.txt').text = [
+                'onboardAccessibility:false', 'pauseOnLostFocus:false', 'tutorialStep:none', 'joinedFirstServer:true',
+                'skipMultiplayerWarning:true', 'renderDistance:6', 'simulationDistance:6', 'guiScale:2', 'fov:0.0',
+                'soundCategory_music:0.0', 'narrator:0', 'gamma:1.0'
+        ].join('\n') + '\n'
+    }
+}

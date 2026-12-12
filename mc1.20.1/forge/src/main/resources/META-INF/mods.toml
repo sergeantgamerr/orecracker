@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/sergeantgamerr/orecrumbling/issues"
+
+[[mods]]
+modId = "orecrumbling"
+version = "${version}"
+displayName = "Ore Crumbling"
+authors = "SergeantGamerr"
+displayURL = "https://github.com/sergeantgamerr/orecrumbling"
+logoFile = "assets/orecrumbling/icon.png"
+description = '''
+Crack an ore again and again until the whole vein crumbles. Inspired by HT's TreeChop.
+'''
+
+[[dependencies.orecrumbling]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.orecrumbling]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.20.2)"
+ordering = "NONE"
+side = "BOTH"

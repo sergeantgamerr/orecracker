@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "orecrumbling",
+  "version": "${version}",
+  "name": "Ore Crumbling",
+  "description": "Crack an ore again and again until the whole vein crumbles. Inspired by HT's TreeChop.",
+  "authors": ["SergeantGamerr"],
+  "contact": {
+    "homepage": "https://github.com/sergeantgamerr/orecrumbling",
+    "sources": "https://github.com/sergeantgamerr/orecrumbling",
+    "issues": "https://github.com/sergeantgamerr/orecrumbling/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/orecrumbling/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.orecrumbling.fabric.OreCrumblingFabric"],
+    "client": ["dev.orecrumbling.fabric.OreCrumblingFabricClient"],
+    "jade": ["dev.orecrumbling.compat.JadeCompat"]
+  },
+  "mixins": ["orecrumbling.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "jade": "*",
+    "wthit": "*"
+  }
+}

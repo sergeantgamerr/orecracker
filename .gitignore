@@ -1,0 +1,35 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Dev runs
+run/
+runs/
+logs/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.vscode/
+.settings/
+.classpath
+.project
+.metadata
+bin/
+*.launch
+
+# OS / tooling
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Local jars (dependencies come from Maven)
+libs/
+
+# Store page drafts (pasted into Modrinth/CurseForge, not part of the repo)
+store-pages/
