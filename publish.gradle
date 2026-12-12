@@ -1,0 +1,75 @@
+// Uploads the release jars to Modrinth and CurseForge. Applied from mc<version>/build.gradle.
+//
+//   ./gradlew -p mc1.21.1 publishMods                   dry run: writes what would be uploaded to build/publishMods
+//   ./gradlew -p mc1.21.1 publishMods -PreallyPublish   uploads for real
+//
+// Tokens come from the CURSEFORGE_TOKEN and MODRINTH_TOKEN environment variables.
+// The release notes are this version's section of CHANGELOG.md.
+
+def modrinthId = '9Q25Iwlb'
+def curseforgeId = '1870236'
+
+def mcVersion = rootProject.minecraft_version
+def modVersion = rootProject.mod_version
+def javaVersion = JavaVersion.toVersion(rootProject.java_version)
+def loaders = rootProject.enabled_platforms.split(',')*.trim()
+
+def changelogText = {
+    def lines = rootProject.file('../CHANGELOG.md').readLines()
+    def start = lines.findIndexOf { it.trim() == "## ${modVersion}" }
+    if (start < 0) throw new GradleException("CHANGELOG.md has no '## ${modVersion}' section")
+    def rest = lines.drop(start + 1)
+    def end = rest.findIndexOf { it.startsWith('## ') }
+    (end < 0 ? rest : rest.take(end)).join('\n').trim()
+}()
+
+def loaderNames = [fabric: 'Fabric', forge: 'Forge', neoforge: 'NeoForge']
+
+publishMods {
+    changelog = changelogText
+    type = STABLE
+    dryRun = !project.hasProperty('reallyPublish')
+
+    def mr = modrinthOptions {
+        accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+        projectId = modrinthId
+        minecraftVersions.add(mcVersion)
+        environment = CLIENT_AND_SERVER
+    }
+    def cf = curseforgeOptions {
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        projectId = curseforgeId
+        minecraftVersions.add(mcVersion)
+        javaVersions.add(javaVersion)
+        client = true
+        server = true
+        changelogType = 'markdown'
+    }
+
+    loaders.each { loader ->
+        def name = loaderNames[loader]
+        def setup = { platform ->
+            platform.file project(":${loader}")
+            platform.modLoaders.add(loader)
+            platform.version = "${modVersion}+${mcVersion}-${loader}"
+            platform.displayName = "Ore Crumbling ${modVersion} (${name} ${mcVersion})"
+        }
+
+        modrinth("modrinth${name}") {
+            from mr
+            setup(delegate)
+            if (loader == 'fabric') requires('fabric-api')
+            optional('jade'); optional('wthit')
+            if (loader != 'fabric') optional('the-one-probe')
+        }
+        if (curseforgeId) {
+            curseforge("curseforge${name}") {
+                from cf
+                setup(delegate)
+                if (loader == 'fabric') requires('fabric-api')
+                optional('jade'); optional('wthit')
+                if (loader != 'fabric') optional('the-one-probe')
+            }
+        }
+    }
+}

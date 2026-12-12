@@ -2,6 +2,7 @@ plugins {
     id 'dev.architectury.loom' version '1.11-SNAPSHOT' apply false
     id 'architectury-plugin' version '3.4-SNAPSHOT'
     id 'com.gradleup.shadow' version '8.3.6' apply false
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 architectury {
@@ -49,3 +50,5 @@ subprojects {
         it.options.encoding = 'UTF-8'
     }
 }
+
+apply from: rootProject.file('../publish.gradle')

@@ -27,40 +27,46 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Dev-only scene recorder (./gradlew :fabric:runShowcase). Creates a flat world, builds a lit stone room with an
- * iron vein in the back wall, then mines the vein through the client's normal mining code (as if the attack key
- * were held), so the server, the anti-cheat and the crack/crumble effects all run exactly as in play.
- * Screenshots go to screenshots/ in the run folder: one before mining, one per crack stage, one mid-crumble and
- * one after. Every tick from just before the mining until after the crumble is also saved to frames/ (numbered
- * PNGs, 20 per second of game time), straight from the game's own image, for turning into a video with ffmpeg.
- * Closes the game when done. Never part of the released jars.
+ * Dev-only scene recorder (./gradlew :fabric:runShowcase). Creates a superflat world in daylight, places a 13-ore
+ * diamond vein in the ground, and mines it through the client's normal mining code (as if the attack key were held),
+ * so the server, the anti-cheat and the crack/crumble effects all run exactly as in play. The UI and hand are hidden.
+ * <p>
+ * A 13-ore vein needs 9 cracks, so each crack moves the texture up one stage and crack 9 crumbles it. Mining pauses
+ * after every crack until the hit particles settle; after the cracks in {@link #STILLS} a screenshot is saved to
+ * screenshots/crack_N.png. The crumbling hit is recorded tick by tick to frames/ (numbered PNGs, 20 per second of game
+ * time) for turning into a video with ffmpeg. Closes the game when done. Never part of the released jars.
  */
 public final class Showcase implements ClientModInitializer {
-    /** The ore the player mines; the rest of the vein is around it in the back wall. */
-    private static final BlockPos TARGET = new BlockPos(5, -59, 11);
+    /** The ore the player mines: the front of the vein, poking out of the grass. */
+    private static final BlockPos TARGET = new BlockPos(0, -60, 3);
+    /** Where the camera points: the middle of the visible vein, so it's centred in the frame. */
+    private static final Vec3 AIM = new Vec3(0.6, -59.7, 3.8);
+    private static final Set<Integer> STILLS = Set.of(2, 4, 7, 8);
+    /** Ticks to wait after a crack before the next hit, so the hit particles are gone from the screenshot. */
+    private static final int SETTLE_TICKS = 60;
     private static final List<String> SETUP = List.of(
             "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "gamerule doMobSpawning false",
-            "gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "time set noon", "weather clear",
-            "fill -2 -61 -2 12 -52 13 minecraft:stone hollow",
-            "fill -1 -60 -1 11 -60 11 minecraft:andesite replace minecraft:stone",
-            "fill -1 -53 -1 11 -53 11 minecraft:light[level=15] replace minecraft:air",
-            // The vein: in the back wall (z 12) and a few ores standing proud of it (z 11).
-            "fill 4 -60 12 7 -57 12 minecraft:iron_ore",
-            "fill 3 -59 12 3 -58 12 minecraft:iron_ore",
-            "setblock 8 -58 12 minecraft:iron_ore",
-            "setblock 5 -59 11 minecraft:iron_ore", "setblock 6 -59 11 minecraft:iron_ore",
-            "setblock 5 -58 11 minecraft:iron_ore",
-            "setblock 4 -57 12 minecraft:stone", "setblock 7 -60 12 minecraft:stone",
-            "item replace entity @p weapon.mainhand with minecraft:iron_pickaxe",
-            "tp @p 5.5 -60 8.7 0 15");
+            "gamerule sendCommandFeedback false", "gamerule announceAdvancements false", "time set 6000", "weather clear",
+            // Superflat grass is the layer at y -61. The vein is sunk into the ground: four ores in the dirt below,
+            // five in the grass layer, and four poking up out of it, the target at the front.
+            "setblock 0 -62 3 minecraft:diamond_ore", "setblock 1 -62 3 minecraft:diamond_ore",
+            "setblock 0 -62 4 minecraft:diamond_ore", "setblock -1 -62 4 minecraft:diamond_ore",
+            "setblock -1 -61 3 minecraft:diamond_ore", "setblock 0 -61 3 minecraft:diamond_ore",
+            "setblock 1 -61 3 minecraft:diamond_ore", "setblock 0 -61 4 minecraft:diamond_ore",
+            "setblock 1 -61 4 minecraft:diamond_ore",
+            "setblock 0 -60 3 minecraft:diamond_ore", "setblock 0 -60 4 minecraft:diamond_ore",
+            "setblock 1 -60 4 minecraft:diamond_ore", "setblock 0 -59 4 minecraft:diamond_ore",
+            "item replace entity @p weapon.mainhand with minecraft:diamond_pickaxe",
+            "tp @p 1.6 -60 -0.7 0 20");
 
-    private enum Phase { WAIT_TITLE, WAIT_WORLD, SETUP, SETTLE, MINE, CRUMBLE, DONE }
+    private enum Phase { WAIT_TITLE, WAIT_WORLD, SETUP, SETTLE, MINE, PAUSE, CRUMBLE, DONE }
 
     private Phase phase = Phase.WAIT_TITLE;
     private int ticks;
-    private int lastStage = Integer.MIN_VALUE;
+    private int cracks;
     private boolean recording;
     private int frame;
 
@@ -100,13 +106,16 @@ public final class Showcase implements ClientModInitializer {
                     var source = server.createCommandSourceStack().withSuppressedOutput();
                     for (String command : SETUP) server.getCommands().performPrefixedCommand(source, command);
                 });
+                mc.options.hideGui = true;
+                // Narrower view from further back: the vein stays big in the frame, and the drops land out of
+                // pickup range so they stay visible.
+                mc.options.fov().set(45);
                 next(Phase.SETTLE);
             }
             case SETTLE -> {
                 lookAt(mc);
-                if (ticks == 40) recording = true;
                 if (ticks == 60) {
-                    shot(mc, "0_before");
+                    shot(mc, "crack_0");
                     next(Phase.MINE);
                 }
             }
@@ -121,16 +130,24 @@ public final class Showcase implements ClientModInitializer {
                     mc.player.swing(InteractionHand.MAIN_HAND);
                 }
                 int stage = ClientCracks.STAGE.getOrDefault(TARGET.asLong(), -1);
-                if (stage != lastStage && stage >= 0) {
-                    lastStage = stage;
-                    shot(mc, "1_stage_" + stage);
+                if (stage + 1 > cracks) { // stage s is crack s + 1 for this vein
+                    cracks = stage + 1;
+                    mc.gameMode.stopDestroyBlock();
+                    next(Phase.PAUSE);
+                }
+            }
+            case PAUSE -> {
+                lookAt(mc);
+                if (ticks == SETTLE_TICKS) {
+                    if (STILLS.contains(cracks)) shot(mc, "crack_" + cracks);
+                    if (cracks == 8) recording = true; // the next hit crumbles the vein
+                    next(Phase.MINE);
                 }
             }
             case CRUMBLE -> {
-                if (ticks == 4) shot(mc, "2_crumbling");
                 if (ticks == 60) {
-                    shot(mc, "3_after");
                     recording = false;
+                    shot(mc, "after");
                 }
                 if (ticks == 80) {
                     phase = Phase.DONE;
@@ -146,10 +163,10 @@ public final class Showcase implements ClientModInitializer {
         ticks = 0;
     }
 
-    /** Keep the camera on the target ore. */
+    /** Keep the camera on the vein. Mining doesn't need the crosshair on the ore. */
     private static void lookAt(Minecraft mc) {
         Vec3 eye = mc.player.getEyePosition();
-        Vec3 d = Vec3.atCenterOf(TARGET).subtract(eye);
+        Vec3 d = AIM.subtract(eye);
         float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90f;
         float pitch = (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
         mc.player.setYRot(yaw);
