@@ -1,7 +1,6 @@
 # Gradle
 .gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
 
 # Dev runs
 run/
@@ -30,6 +29,3 @@ __pycache__/
 
 # Local jars (dependencies come from Maven)
 libs/
-
-# Store page drafts (pasted into Modrinth/CurseForge, not part of the repo)
-store-pages/
