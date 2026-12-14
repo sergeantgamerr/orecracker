@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "id": "orecrumbling_gametest",
+  "id": "orecracker_gametest",
   "version": "1.0.0",
-  "name": "Ore Crumbling game tests",
+  "name": "Ore Cracker game tests",
   "description": "Dev-only headless tests. Never shipped.",
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["dev.orecrumbling.fabric.gametest.FabricGameTests"]
+    "fabric-gametest": ["dev.orecracker.fabric.gametest.FabricGameTests"]
   },
   "depends": {
-    "orecrumbling": "*",
+    "orecracker": "*",
     "fabric-gametest-api-v1": "*"
   }
 }

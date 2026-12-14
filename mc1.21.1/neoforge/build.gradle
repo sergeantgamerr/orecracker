@@ -59,7 +59,7 @@ sourceSets {
 
 loom {
     mods {
-        orecrumbling {
+        orecracker {
             sourceSet sourceSets.main
             sourceSet sourceSets.gametest
         }
@@ -73,7 +73,7 @@ loom {
             runDir 'build/gametest'
             property 'neoforge.enableGameTest', 'true'
             property 'neoforge.gameTestServer', 'true'
-            property 'neoforge.enabledGameTestNamespaces', 'orecrumbling'
+            property 'neoforge.enabledGameTestNamespaces', 'orecracker'
         }
     }
 }

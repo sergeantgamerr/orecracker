@@ -1,4 +1,4 @@
-"""Generates Ore Crumbling's mod icon: a 3x3 wall of blocks, a vein of ores through stone.
+"""Generates Ore Cracker's mod icon: a 3x3 wall of blocks, a vein of ores through stone.
 
 All textures here are drawn from scratch (no game assets): a speckled stone, and ores made of gem clusters set
 into it, each ore a different colour. The middle ore carries the final crack stage (the same pixels as

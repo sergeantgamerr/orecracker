@@ -60,8 +60,8 @@ sourceSets {
 
 loom {
     mods {
-        orecrumbling { sourceSet sourceSets.main }
-        orecrumbling_gametest { sourceSet sourceSets.gametest }
+        orecracker { sourceSet sourceSets.main }
+        orecracker_gametest { sourceSet sourceSets.gametest }
     }
     runs {
         gametest {

@@ -1,4 +1,4 @@
-"""Generates Ore Crumbling's crack stage textures (and a preview sheet).
+"""Generates Ore Cracker's crack stage textures (and a preview sheet).
 
 Usage: python gen_textures.py <out_dir> [<minecraft-client.jar> <preview.png>]
 

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "orecrumbling_showcase",
+  "id": "orecracker_showcase",
   "version": "1.0.0",
-  "name": "Ore Crumbling showcase",
+  "name": "Ore Cracker showcase",
   "description": "Dev-only scene recorder for screenshots and video. Never shipped.",
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.orecrumbling.client.Showcase"]
+    "client": ["dev.orecracker.client.Showcase"]
   },
   "depends": {
-    "orecrumbling": "*"
+    "orecracker": "*"
   }
 }

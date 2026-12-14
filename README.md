@@ -1,6 +1,8 @@
-# Ore Crumbling
+# Ore Cracker
 
-<img src="shared/assets/orecrumbling/icon.png" width="96" align="right" alt="Ore Crumbling icon">
+*Formerly Ore Crumbling.*
+
+<img src="shared/assets/orecracker/icon.png" width="96" align="right" alt="Ore Cracker icon">
 
 Crack an ore again and again until the whole vein crumbles. Inspired by HT's [TreeChop](https://github.com/hammertater/treechop).
 
@@ -31,7 +33,7 @@ The mod is needed on both the server and the client. The Fabric versions need [F
 
 ## Configuration
 
-`config/orecrumbling.toml` is created the first time a world or server starts. After that the mod only reads it and never changes it. The server's copy applies to everyone connected to it; your own copy only matters in singleplayer and when hosting. Anything in the file the mod can't use (a typo in a setting's name, a value out of range, a block that doesn't exist) is reported as a warning in the server log at startup.
+`config/orecracker.toml` is created the first time a world or server starts. After that the mod only reads it and never changes it. The server's copy applies to everyone connected to it; your own copy only matters in singleplayer and when hosting. Anything in the file the mod can't use (a typo in a setting's name, a value out of range, a block that doesn't exist) is reported as a warning in the server log at startup.
 
 | Option | Default | What it does |
 |--------|---------|--------------|
@@ -76,9 +78,9 @@ The result is rounded up, is at least 1, and is never more than the number of or
 
 The same can be done with tags instead of the config:
 
-- `orecrumbling:crumbles` (block): extra blocks that should crumble like ores.
-- `orecrumbling:never_crumbles` (block): ores that should always mine normally.
-- `orecrumbling:hammers` (item): extra items to treat as hammers.
+- `orecracker:crumbles` (block): extra blocks that should crumble like ores.
+- `orecracker:never_crumbles` (block): ores that should always mine normally.
+- `orecracker:hammers` (item): extra items to treat as hammers.
 
 ## License
 

@@ -7,6 +7,6 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'orecrumbling-1.20.1'
+rootProject.name = 'orecracker-1.20.1'
 
 include 'common', 'fabric', 'forge'

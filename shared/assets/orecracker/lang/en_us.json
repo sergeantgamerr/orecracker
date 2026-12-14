@@ -1,0 +1,10 @@
+{
+  "orecracker.waila.x_out_of_y_cracks": "%d/%d cracks",
+  "config.jade.plugin_orecracker.plugin": "Ore Cracker",
+  "config.jade.plugin_orecracker.show_num_cracks_remaining": "Crack counts",
+  "config.jade.plugin_orecracker.show_vein_block_counts": "Block counts",
+  "config.waila.plugin_orecracker": "Ore Cracker",
+  "config.waila.plugin_orecracker.plugin": "Ore Cracker",
+  "config.waila.plugin_orecracker.show_num_cracks_remaining": "Crack counts",
+  "config.waila.plugin_orecracker.show_vein_block_counts": "Block counts"
+}

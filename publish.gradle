@@ -52,7 +52,7 @@ publishMods {
             platform.file project(":${loader}")
             platform.modLoaders.add(loader)
             platform.version = "${modVersion}+${mcVersion}-${loader}"
-            platform.displayName = "Ore Crumbling ${modVersion} (${name} ${mcVersion})"
+            platform.displayName = "Ore Cracker ${modVersion} (${name} ${mcVersion})"
         }
 
         modrinth("modrinth${name}") {

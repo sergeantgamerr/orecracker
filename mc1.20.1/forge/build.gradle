@@ -9,7 +9,7 @@ architectury {
 
 loom {
     forge {
-        mixinConfig 'orecrumbling.mixins.json'
+        mixinConfig 'orecracker.mixins.json'
     }
 }
 
@@ -65,7 +65,7 @@ sourceSets {
 
 loom {
     mods {
-        orecrumbling {
+        orecracker {
             sourceSet sourceSets.main
             sourceSet sourceSets.gametest
         }
@@ -78,7 +78,7 @@ loom {
             source sourceSets.gametest
             runDir 'build/gametest'
             property 'forge.enableGameTest', 'true'
-            property 'forge.enabledGameTestNamespaces', 'orecrumbling'
+            property 'forge.enabledGameTestNamespaces', 'orecracker'
         }
     }
 }

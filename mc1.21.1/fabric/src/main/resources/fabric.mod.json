@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "id": "orecrumbling",
+  "id": "orecracker",
   "version": "${version}",
-  "name": "Ore Crumbling",
+  "name": "Ore Cracker",
   "description": "Crack an ore again and again until the whole vein crumbles. Inspired by HT's TreeChop.",
   "authors": ["SergeantGamerr"],
   "contact": {
-    "homepage": "https://github.com/sergeantgamerr/orecrumbling",
-    "sources": "https://github.com/sergeantgamerr/orecrumbling",
-    "issues": "https://github.com/sergeantgamerr/orecrumbling/issues"
+    "homepage": "https://github.com/sergeantgamerr/orecracker",
+    "sources": "https://github.com/sergeantgamerr/orecracker",
+    "issues": "https://github.com/sergeantgamerr/orecracker/issues"
   },
   "license": "MIT",
-  "icon": "assets/orecrumbling/icon.png",
+  "icon": "assets/orecracker/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.orecrumbling.fabric.OreCrumblingFabric"],
-    "client": ["dev.orecrumbling.fabric.OreCrumblingFabricClient"],
-    "jade": ["dev.orecrumbling.compat.JadeCompat"]
+    "main": ["dev.orecracker.fabric.OreCrackerFabric"],
+    "client": ["dev.orecracker.fabric.OreCrackerFabricClient"],
+    "jade": ["dev.orecracker.compat.JadeCompat"]
   },
-  "mixins": ["orecrumbling.mixins.json"],
+  "mixins": ["orecracker.mixins.json"],
   "depends": {
     "fabricloader": ">=0.15.0",
     "minecraft": "~1.21.1",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Renamed from Ore Crumbling to Ore Cracker.
+- The mod id is now `orecracker`. Your settings carry over: on first start, `config/orecrumbling.toml` is copied to `config/orecracker.toml`, and the old file is left alone.
+- Modpacks: the tags are now `orecracker:crumbles`, `orecracker:never_crumbles` and `orecracker:hammers`. Rename any datapack files under `data/orecrumbling/`.
+- Servers and players should update together. The id change means a 1.0.0 client and a 1.1.0 server (or the other way round) no longer recognise each other.
+
 ## 1.0.0
 
 First release.
